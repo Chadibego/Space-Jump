@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Pro Parkour Obby: Hyper Edition (Customizable) – Audio Enhanced</title>
+    <title>Pro Parkour Obby: Space Edition</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
         body { overflow: hidden; font-family: 'Segoe UI', sans-serif; background: #050505; }
@@ -159,7 +159,7 @@
                 
                 <div class="setting-item" style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
                     <label class="label" style="color: #fff; font-size: 14px; margin-bottom: 0;">SFX & Music</label>
-                    <button id="sound-toggle" style="padding: 8px 16px; font-size: 14px; letter-spacing: 1px;">🔊 On</button>
+                    <button id="sound-toggle" style="padding: 8px 16px; font-size: 14px; letter-spacing: 1px;">矧 On</button>
                 </div>
 
             </div>
@@ -169,7 +169,7 @@
 
     <div id="victory-screen" class="screen-overlay">
         <div class="card">
-            <div style="font-size: 80px; margin-bottom: 20px; filter: drop_shadow(0 0 20px gold);">🏆</div>
+            <div style="font-size: 80px; margin-bottom: 20px; filter: drop_shadow(0 0 20px gold);">醇</div>
             <h1>VICTORY!</h1>
             <p>You conquered the void.</p>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 40px; text-align: left;">
@@ -231,7 +231,6 @@
             { name: 'Toxic Green', primary: 0x0be881, secondary: 0x055c33, glow: 0x0be881 },
             { name: 'Royal Purple', primary: 0xa55eea, secondary: 0x4b2c6b, glow: 0xd980fa },
             { name: 'Solar Gold', primary: 0xffd32a, secondary: 0x856c12, glow: 0xfffb00 },
-            // --- New Colors Added Below ---
             { name: 'Pink Glitch', primary: 0xff6b81, secondary: 0x571018, glow: 0xff6b81 },
             { name: 'Electric Lime', primary: 0xccff00, secondary: 0x334d00, glow: 0xccff00 },
             { name: 'Deep Aqua', primary: 0x00bcd4, secondary: 0x004d6d, glow: 0x00bcd4 },
@@ -473,58 +472,86 @@
             });
         }
 
-        // Procedural textures & material types (unchanged)
-        function createGridTexture(color1, color2, size = 512, div = 4) {
+        // ========== SCI-FI TEXTURE GENERATOR ==========
+        function createTechTexture(bgColor, lineColor, size = 512) {
             const canvas = document.createElement('canvas');
             canvas.width = size; canvas.height = size;
             const ctx = canvas.getContext('2d');
-            const grd = ctx.createLinearGradient(0, 0, size, size);
-            grd.addColorStop(0, color1);
-            grd.addColorStop(1, color2);
+
+            // Background (Dark Metallic)
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, size, size);
+
+            // Radial gradient overlay for depth
+            const grd = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size);
+            grd.addColorStop(0, 'rgba(255,255,255,0.03)');
+            grd.addColorStop(1, 'rgba(0,0,0,0.3)');
             ctx.fillStyle = grd;
             ctx.fillRect(0, 0, size, size);
-            ctx.strokeStyle = 'rgba(255,255,255,0.1)';
-            ctx.lineWidth = 2;
+
+            // Grid Lines (Neon)
+            ctx.strokeStyle = lineColor;
+            ctx.lineWidth = 4;
             ctx.beginPath();
+            const div = 4;
             const step = size / div;
+
+            // Inner grid
             for(let i=0; i<=size; i+=step) {
                 ctx.moveTo(i, 0); ctx.lineTo(i, size);
                 ctx.moveTo(0, i); ctx.lineTo(size, i);
             }
             ctx.stroke();
-            ctx.strokeStyle = 'rgba(255,255,255,0.3)';
-            ctx.lineWidth = 8;
+
+            // Tech details (corners)
+            ctx.fillStyle = lineColor;
+            const dotSize = 10;
+            ctx.fillRect(0, 0, dotSize, dotSize);
+            ctx.fillRect(size-dotSize, 0, dotSize, dotSize);
+            ctx.fillRect(0, size-dotSize, dotSize, dotSize);
+            ctx.fillRect(size-dotSize, size-dotSize, dotSize, dotSize);
+
+            // Heavy Border
+            ctx.lineWidth = 12;
             ctx.strokeRect(0,0,size,size);
+
             const tex = new THREE.CanvasTexture(canvas);
             tex.wrapS = THREE.RepeatWrapping;
             tex.wrapT = THREE.RepeatWrapping;
             return tex;
         }
 
+        // ========== SPACE MATERIALS ==========
         const matTypes = {
             normal: new THREE.MeshStandardMaterial({
-                map: createGridTexture('#333344',('#222233')),
-                roughness: 0.4, metalness: 0.6
+                map: createTechTexture('#101015', '#00d2ff'), // Dark metal, Cyan lines
+                roughness: 0.2, metalness: 0.8,
+                envMapIntensity: 1.0
             }),
             checkpoint: new THREE.MeshStandardMaterial({
-                map: createGridTexture('#00b894', '#00cec9'),
-                roughness: 0.2, metalness: 0.5, emissive: 0x00b894, emissiveIntensity: 0.2
+                map: createTechTexture('#051505', '#00ff66'), // Dark green, Neon Green lines
+                roughness: 0.2, metalness: 0.6, 
+                emissive: 0x00ff66, emissiveIntensity: 0.1
             }),
             kill: new THREE.MeshStandardMaterial({
-                map: createGridTexture('#d63031', '#ff7675'),
-                roughness: 0.3, metalness: 0.5, emissive: 0xff0000, emissiveIntensity: 0.5
+                map: createTechTexture('#150000', '#ff0033'), // Dark Red, Hot Red lines
+                roughness: 0.3, metalness: 0.5, 
+                emissive: 0xff0000, emissiveIntensity: 0.6
             }),
             ice: new THREE.MeshStandardMaterial({
-                map: createGridTexture('#74b9ff', '#0984e3'),
-                roughness: 0.0, metalness: 0.2, transparent: true, opacity: 0.85
+                map: createTechTexture('#000a1a', '#aaddff'), // Deep Blue, Ice Blue lines
+                roughness: 0.05, metalness: 0.3, 
+                transparent: true, opacity: 0.6
             }),
             bounce: new THREE.MeshStandardMaterial({
-                map: createGridTexture('#e17055', '#fab1a0'),
-                roughness: 0.4, metalness: 0.4
+                map: createTechTexture('#1a0f00', '#ffaa00'), // Dark Orange, Bright Orange lines
+                roughness: 0.2, metalness: 0.7,
+                emissive: 0xffaa00, emissiveIntensity: 0.2
             }),
             finish: new THREE.MeshStandardMaterial({
-                map: createGridTexture('#fdcb6e', '#ffeaa7'),
-                roughness: 0.1, metalness: 1.0, emissive: 0xffd700, emissiveIntensity: 0.3
+                map: createTechTexture('#1a1a05', '#ffff00'), // Dark Gold, Bright Yellow
+                roughness: 0.1, metalness: 1.0, 
+                emissive: 0xffd700, emissiveIntensity: 0.4
             })
         };
 
@@ -892,8 +919,9 @@
             mesh.castShadow = true; mesh.receiveShadow = true;
 
             const edges = new THREE.EdgesGeometry(geo);
-            const edgeColor = type === 'kill' ? 0xff0000 : (type === 'checkpoint' ? 0x00ff00 : 0x00d2ff);
-            const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: edgeColor, transparent: true, opacity: 0.4 }));
+            // Enhanced neon edge colors
+            const edgeColor = type === 'kill' ? 0xff0033 : (type === 'checkpoint' ? 0x00ff66 : 0x00d2ff);
+            const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: edgeColor, transparent: true, opacity: 0.8 }));
             mesh.add(line);
 
             const platform = { mesh: mesh, type: type, w: w, h: h, d: d, originalY: y, moveData: moveData, originalX: x, originalZ: z };
@@ -1046,7 +1074,7 @@
 
             soundToggle.onclick = function() {
                 AudioEngine.toggle();
-                soundToggle.innerText = AudioEngine.enabled ? '🔊 On' : '🔇 Off';
+                soundToggle.innerText = AudioEngine.enabled ? '矧 On' : '這 Off';
             }
         }
 
@@ -1126,7 +1154,7 @@
             }
 
             playerGroup.position.set(spawn.mesh.position.x, spawn.mesh.position.y + 5, spawn.mesh.position.z);
-            camRotation.y = Math.PI; camRotation.x = 0.2;
+            camRotation.y = 0; camRotation.x = 0.2;
             if (!playerGroup.userData) playerGroup.userData = {};
             playerGroup.userData.faceLerp = {
                 from: playerGroup.rotation.y,
@@ -1135,7 +1163,7 @@
             };
             camRotation.faceLerp = {
                 from: camRotation.y,
-                to: Math.PI,
+                to: 0,
                 t: 0
             };
             
@@ -1322,7 +1350,7 @@
                 const dy = feet.y - (p.mesh.position.y + p.h/2);
 
                 if (dx < p.w/2 + 0.3 && dz < p.d/2 + 0.3) {
-                    if (dy < 0.2 && dy > -0.5 && velocity.y <= 0) {
+                    if (velocity.y <= 0 && dy > -1.2 && dy < 0.35) {
                         playerGroup.position.y = p.mesh.position.y + p.h/2 + 1.4;
                         velocity.y = 0;
                         onGround = true;
